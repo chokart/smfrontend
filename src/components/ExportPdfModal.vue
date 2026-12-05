@@ -294,8 +294,7 @@ async function generatePdf(overrideOrientation = null) {
           { color: '#7c3aed', label: '% Sólidos', unit: '%' },
           { color: '#06b6d4', label: 'Flujo Agua', unit: 't/h' },
           { color: '#ea580c', label: 'Flujo Pulpa', unit: 't/h' },
-          { color: '#0284c7', label: 'Caudal Pulpa', unit: 'm³/h' },
-          { color: '#16a34a', label: 'Valor Fijo', unit: 'Fijo' }
+          { color: '#0284c7', label: 'Caudal Pulpa', unit: 'm³/h' }
         ]
       : [
           { color: '#4b5563', label: 'Tonelaje Seco', unit: 't/h' },
@@ -303,8 +302,7 @@ async function generatePdf(overrideOrientation = null) {
             color: ELEMENT_COLORS[idx % ELEMENT_COLORS.length],
             label: `Ley ${el}`,
             unit: '%'
-          })),
-          { color: '#16a34a', label: 'Valor Fijo', unit: 'Fijo' }
+          }))
         ]
 
     const visibleItems = legendItems.slice(0, 8)

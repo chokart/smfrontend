@@ -482,11 +482,6 @@ const edgeStyle = computed(() => {
   margin-left: 2px;
 }
 
-.row-highlight-caudal .val-number,
-.row-highlight-caudal .val-unit {
-  color: #0284c7;
-}
-
 .unmeasured {
   color: #94a3b8;
   font-style: italic;
