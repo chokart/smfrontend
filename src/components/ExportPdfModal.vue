@@ -258,8 +258,8 @@ async function generatePdf(overrideOrientation = null) {
     doc.rect(margin, margin, innerW, pageH - margin * 2)
     doc.line(margin, cajetinY, pageW - margin, cajetinY)
 
-    // 3. Bloque Izquierdo: LEYENDA TÉCNICA (tabla estructurada estilo plano PFD)
-    const leyendaW = targetOrientation === 'landscape' ? innerW * 0.42 : innerW * 0.40
+    // 3. Bloque Izquierdo: LEYENDA TÉCNICA (1 columna, coincidiendo con el orden vertical de las tarjetas)
+    const leyendaW = targetOrientation === 'landscape' ? Math.min(62, innerW * 0.24) : Math.min(52, innerW * 0.28)
     const cajetinX = margin + leyendaW
     const cajetinW = innerW - leyendaW
 
@@ -267,7 +267,7 @@ async function generatePdf(overrideOrientation = null) {
     doc.setLineWidth(0.3)
     doc.line(cajetinX, cajetinY, cajetinX, pageH - margin)
 
-    const legendHeaderH = 5.2
+    const legendHeaderH = 4.6
     const legendBodyY = cajetinY + legendHeaderH
     const legendBodyH = cajetinH - legendHeaderH
 
@@ -279,12 +279,12 @@ async function generatePdf(overrideOrientation = null) {
     doc.line(margin, legendBodyY, cajetinX, legendBodyY)
 
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(5.6)
+    doc.setFontSize(5.5)
     doc.setTextColor(71, 85, 105)
-    doc.text('LEYENDA DE FLUJOS Y SÍMBOLOS', margin + 2.5, cajetinY + 3.5)
-    doc.setFontSize(5.1)
+    doc.text('LEYENDA', margin + 2.2, cajetinY + 3.1)
+    doc.setFontSize(4.9)
     doc.setTextColor(100, 116, 139)
-    doc.text('SIMBOLOGÍA', cajetinX - 2.5, cajetinY + 3.5, { align: 'right' })
+    doc.text('UND.', cajetinX - 2.2, cajetinY + 3.1, { align: 'right' })
 
     const isWater = props.activeModule === 'water'
     const ELEMENT_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#64748b']
@@ -292,8 +292,8 @@ async function generatePdf(overrideOrientation = null) {
       ? [
           { color: '#8d6e63', label: 'Sólido Seco', unit: 't/h' },
           { color: '#7c3aed', label: '% Sólidos', unit: '%' },
-          { color: '#06b6d4', label: 'Flujo de Agua', unit: 't/h' },
-          { color: '#ea580c', label: 'Flujo de Pulpa', unit: 't/h' },
+          { color: '#06b6d4', label: 'Flujo Agua', unit: 't/h' },
+          { color: '#ea580c', label: 'Flujo Pulpa', unit: 't/h' },
           { color: '#0284c7', label: 'Caudal Pulpa', unit: 'm³/h' },
           { color: '#16a34a', label: 'Valor Fijo', unit: 'Fijo' }
         ]
@@ -307,33 +307,24 @@ async function generatePdf(overrideOrientation = null) {
           { color: '#16a34a', label: 'Valor Fijo', unit: 'Fijo' }
         ]
 
-    const cols = legendItems.length <= 3 ? 1 : (legendItems.length <= 6 ? 2 : 3)
-    const maxItems = cols * 3
-    const visibleItems = legendItems.slice(0, maxItems)
-    const rows = Math.max(1, Math.ceil(visibleItems.length / cols))
-    const colWidth = leyendaW / cols
+    const visibleItems = legendItems.slice(0, 8)
+    const rows = Math.max(1, visibleItems.length)
     const rowHeight = legendBodyH / rows
 
-    // Líneas de grilla internas sutiles
+    // Líneas horizontales sutiles entre filas (estilo tarjeta)
     doc.setDrawColor(226, 232, 240)
-    doc.setLineWidth(0.18)
-    for (let c = 1; c < cols; c++) {
-      const lx = margin + c * colWidth
-      doc.line(lx, legendBodyY, lx, pageH - margin)
-    }
+    doc.setLineWidth(0.15)
     for (let r = 1; r < rows; r++) {
       const ly = legendBodyY + r * rowHeight
       doc.line(margin, ly, cajetinX, ly)
     }
 
-    const labelFontSize = cols >= 3 ? 5.6 : (targetOrientation === 'landscape' ? 6.4 : 5.9)
-    const unitFontSize = cols >= 3 ? 5.1 : 5.6
+    const labelFontSize = Math.min(5.9, Math.max(4.7, rowHeight * 1.45))
+    const unitFontSize = Math.min(5.4, labelFontSize - 0.4)
+    const dotRadius = Math.min(0.95, Math.max(0.65, rowHeight * 0.22))
 
     visibleItems.forEach((item, idx) => {
-      const col = idx % cols
-      const row = Math.floor(idx / cols)
-      const cellX = margin + col * colWidth
-      const cellY = legendBodyY + row * rowHeight
+      const cellY = legendBodyY + idx * rowHeight
       const centerY = cellY + rowHeight / 2
 
       // Símbolo circular con borde sutil
@@ -343,22 +334,22 @@ async function generatePdf(overrideOrientation = null) {
       const b = parseInt(hex.substring(4, 6), 16)
       doc.setFillColor(r, g, b)
       doc.setDrawColor(100, 116, 139)
-      doc.setLineWidth(0.12)
-      doc.circle(cellX + 3.2, centerY, 1.05, 'FD')
+      doc.setLineWidth(0.1)
+      doc.circle(margin + 3.0, centerY, dotRadius, 'FD')
 
       // Nombre de la variable
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(labelFontSize)
       doc.setTextColor(30, 41, 59)
       const unitReserve = item.unit ? 9.5 : 2
-      doc.text(item.label, cellX + 5.6, centerY + 0.75, { maxWidth: colWidth - 5.6 - unitReserve })
+      doc.text(item.label, margin + 5.2, centerY + labelFontSize * 0.12, { maxWidth: leyendaW - 5.2 - unitReserve })
 
-      // Unidad alineada a la derecha de la celda
+      // Unidad alineada a la derecha
       if (item.unit) {
         doc.setFont('helvetica', 'normal')
         doc.setFontSize(unitFontSize)
         doc.setTextColor(100, 116, 139)
-        doc.text(item.unit, cellX + colWidth - 2.2, centerY + 0.75, { align: 'right' })
+        doc.text(item.unit, cajetinX - 2.2, centerY + unitFontSize * 0.12, { align: 'right' })
       }
     })
 
