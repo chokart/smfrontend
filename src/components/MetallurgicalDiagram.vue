@@ -11,6 +11,7 @@ const props = defineProps({
   activeModule: { type: String, default: 'metallurgical' },
   elementNames: { type: Array, default: () => ['Cu'] },
   showOnlyReconciled: { type: Boolean, default: false },
+  cardFontScale: { type: Number, default: 1 },
   printAreaActive: { type: Boolean, default: false },
   printAreaOrientation: { type: String, default: 'landscape' },
 })
@@ -376,6 +377,7 @@ const getNodeStyle = (node) => {
         <CustomEdge
           v-bind="edgeProps"
           :show-only-reconciled="showOnlyReconciled"
+          :card-font-scale="cardFontScale"
           @click="onEdgeClick({ edge: edgeProps })"
           @edge-moved="emit('change')"
         />

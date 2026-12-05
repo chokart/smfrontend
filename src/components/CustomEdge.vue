@@ -14,6 +14,7 @@ const props = defineProps({
   markerEnd: { type: String, required: false },
   style: { type: Object, required: false },
   showOnlyReconciled: { type: Boolean, default: false },
+  cardFontScale: { type: Number, default: 1 },
 })
 
 const emit = defineEmits(['click', 'edge-moved'])
@@ -191,6 +192,16 @@ const labelStyle = {
   minWidth: '80px',
   textAlign: 'center'
 }
+
+const computedLabelStyle = computed(() => {
+  const scale = Math.max(0.6, Math.min(2.0, Number(props.cardFontScale) || 1))
+  return {
+    ...labelStyle,
+    fontSize: `${(10.8 * scale).toFixed(2)}px`,
+    padding: `${(4 * scale).toFixed(1)}px ${(7 * scale).toFixed(1)}px`,
+    minWidth: `${Math.round(80 * scale)}px`,
+  }
+})
 function getSolidValue(d) {
   if (d.is_water_only) return 0
   if (d.tonelaje_solido != null) return Number(d.tonelaje_solido)
@@ -268,7 +279,7 @@ const edgeStyle = computed(() => {
     <div
       v-if="data"
       :style="{
-        ...labelStyle,
+        ...computedLabelStyle,
         transform: `translate(-50%, -50%) translate(${curveData.lx}px,${curveData.ly}px)`,
       }"
       :class="['nodrag', 'nopan', 'custom-edge-label', { 'is-dragging-card': isDraggingCard }]"
@@ -432,8 +443,8 @@ const edgeStyle = computed(() => {
 }
 
 .val-bullet {
-  width: 6px;
-  height: 6px;
+  width: 0.56em;
+  height: 0.56em;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -466,7 +477,7 @@ const edgeStyle = computed(() => {
 
 .val-unit {
   color: #475569;
-  font-size: 9.5px;
+  font-size: 0.88em;
   font-weight: 500;
   margin-left: 2px;
 }
@@ -484,7 +495,7 @@ const edgeStyle = computed(() => {
 .edge-ge-badge {
   background: #f1f5f9;
   color: #475569;
-  font-size: 8px;
+  font-size: 0.74em;
   padding: 1px 4px;
   border-radius: 3px;
   border: 1px solid #cbd5e1;
@@ -502,7 +513,7 @@ const edgeStyle = computed(() => {
 .edge-fixed-badge {
   background: #dcfce7;
   color: #15803d;
-  font-size: 8.5px;
+  font-size: 0.79em;
   font-weight: bold;
   border-radius: 3px;
   padding: 1px 4px;
@@ -513,7 +524,7 @@ const edgeStyle = computed(() => {
 .edge-unmeasured-badge {
   background: #f1f5f9;
   color: #64748b;
-  font-size: 8.5px;
+  font-size: 0.79em;
   font-weight: 500;
   border-radius: 3px;
   padding: 1px 4px;
@@ -524,7 +535,7 @@ const edgeStyle = computed(() => {
 .edge-solidos-badge {
   background: #dcfce7;
   color: #15803d;
-  font-size: 8.5px;
+  font-size: 0.79em;
   font-weight: bold;
   border-radius: 3px;
   padding: 1px 4px;
@@ -535,7 +546,7 @@ const edgeStyle = computed(() => {
 .edge-water-badge {
   background: #e0f2fe;
   color: #0369a1;
-  font-size: 8.5px;
+  font-size: 0.79em;
   font-weight: bold;
   border-radius: 3px;
   padding: 1px 4px;

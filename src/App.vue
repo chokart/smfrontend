@@ -68,11 +68,15 @@
           @toggle-print-area="printAreaActive = !printAreaActive"
           @reset-circuit="handleResetDiagram"
           @toggle-reconciled-only="showOnlyReconciled = !showOnlyReconciled"
+          @decrease-card-font="adjustCardFontScale(-0.1)"
+          @increase-card-font="adjustCardFontScale(0.1)"
+          @reset-card-font="resetCardFontScale"
           :reportAvailable="!!reconciliationReport"
           :showConfig="activeModule === 'metallurgical'"
           :showAddWater="activeModule === 'water'"
           :addNodeLabel="activeModule === 'water' ? 'Añadir Cajón' : 'Añadir Celda'"
           :show-only-reconciled="showOnlyReconciled"
+          :card-font-scale="cardFontScale"
           :print-area-active="printAreaActive"
         />
       </div>
@@ -109,6 +113,7 @@
             :active-module="activeModule"
             :element-names="elementNames"
             :show-only-reconciled="showOnlyReconciled"
+            :card-font-scale="cardFontScale"
             :print-area-active="printAreaActive"
             :print-area-orientation="printAreaOrientation"
             @update:print-area-orientation="printAreaOrientation = $event"
@@ -258,6 +263,25 @@ const isEquationsModalVisible = ref(false);
 const equationsList = ref([]);
 const isSummaryExpanded = ref(false);
 const showOnlyReconciled = ref(false);
+
+const STORAGE_KEY_CARD_FONT_SCALE = 'suiteminerals_card_font_scale';
+const savedCardScale = Number(localStorage.getItem(STORAGE_KEY_CARD_FONT_SCALE));
+const cardFontScale = ref(
+  Number.isFinite(savedCardScale) && savedCardScale >= 0.7 && savedCardScale <= 1.8
+    ? savedCardScale
+    : 1
+);
+
+function adjustCardFontScale(delta) {
+  const next = Math.round(Math.max(0.7, Math.min(1.8, cardFontScale.value + delta)) * 10) / 10;
+  cardFontScale.value = next;
+  localStorage.setItem(STORAGE_KEY_CARD_FONT_SCALE, String(next));
+}
+
+function resetCardFontScale() {
+  cardFontScale.value = 1;
+  localStorage.setItem(STORAGE_KEY_CARD_FONT_SCALE, '1');
+}
 
 const diagramRef = ref(null); // Ref to the MetallurgicalDiagram component
 

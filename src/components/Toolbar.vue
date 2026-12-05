@@ -13,6 +13,33 @@
     >
       {{ showOnlyReconciled ? '✓ Solo Reconciliados' : '👁️ Solo Reconciliados' }}
     </button>
+    <div class="card-font-control" title="Ampliar o reducir el tamaño del texto de todas las tarjetas">
+      <button
+        type="button"
+        class="font-step-btn"
+        :disabled="cardFontScale <= 0.7"
+        title="Reducir texto de todas las tarjetas"
+        @click="$emit('decrease-card-font')"
+      >
+        A-
+      </button>
+      <span
+        class="font-scale-value"
+        title="Clic para restaurar tamaño (100%)"
+        @click="$emit('reset-card-font')"
+      >
+        {{ Math.round(cardFontScale * 100) }}%
+      </span>
+      <button
+        type="button"
+        class="font-step-btn"
+        :disabled="cardFontScale >= 1.8"
+        title="Ampliar texto de todas las tarjetas"
+        @click="$emit('increase-card-font')"
+      >
+        A+
+      </button>
+    </div>
     <button @click="$emit('verify-equations')" class="verify-button">Verificar Ecuaciones</button>
     <button @click="$emit('open-excel')" class="excel-button" title="Copiar y pegar propiedades de flujos desde Excel">📊 Copiar / Pegar Excel</button>
     <button 
@@ -41,6 +68,9 @@ const emit = defineEmits([
   'open-excel',
   'reset-circuit',
   'toggle-reconciled-only',
+  'decrease-card-font',
+  'increase-card-font',
+  'reset-card-font',
   'open-pdf-export',
   'toggle-print-area'
 ]);
@@ -51,6 +81,7 @@ const props = defineProps({
   showAddWater: { type: Boolean, default: false },
   addNodeLabel: { type: String, default: 'Añadir Celda' },
   showOnlyReconciled: { type: Boolean, default: false },
+  cardFontScale: { type: Number, default: 1 },
   printAreaActive: { type: Boolean, default: false }
 });
 </script>
@@ -182,5 +213,53 @@ const props = defineProps({
   color: #b45309 !important;
   border-color: #f59e0b !important;
   font-weight: 700 !important;
+}
+
+.card-font-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.font-step-btn {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 10px !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+}
+
+.font-step-btn:hover:not(:disabled) {
+  background-color: #e2e8f0 !important;
+}
+
+.font-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+}
+
+.font-scale-value {
+  padding: 0 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  user-select: none;
+  min-width: 42px;
+  text-align: center;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  line-height: 32px;
+}
+
+.font-scale-value:hover {
+  background-color: #f1f5f9;
 }
 </style>
