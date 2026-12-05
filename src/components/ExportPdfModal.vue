@@ -258,58 +258,108 @@ async function generatePdf(overrideOrientation = null) {
     doc.rect(margin, margin, innerW, pageH - margin * 2)
     doc.line(margin, cajetinY, pageW - margin, cajetinY)
 
-    // 3. Bloque Izquierdo: LEYENDA (automática)
+    // 3. Bloque Izquierdo: LEYENDA TÉCNICA (tabla estructurada estilo plano PFD)
     const leyendaW = targetOrientation === 'landscape' ? innerW * 0.42 : innerW * 0.40
     const cajetinX = margin + leyendaW
     const cajetinW = innerW - leyendaW
 
+    doc.setDrawColor(51, 65, 85)
+    doc.setLineWidth(0.3)
     doc.line(cajetinX, cajetinY, cajetinX, pageH - margin)
 
+    const legendHeaderH = 5.2
+    const legendBodyY = cajetinY + legendHeaderH
+    const legendBodyH = cajetinH - legendHeaderH
+
+    // Cabecera sombreada de la leyenda
+    doc.setFillColor(241, 245, 249)
+    doc.rect(margin + 0.15, cajetinY + 0.15, leyendaW - 0.3, legendHeaderH - 0.15, 'F')
+    doc.setDrawColor(148, 163, 184)
+    doc.setLineWidth(0.25)
+    doc.line(margin, legendBodyY, cajetinX, legendBodyY)
+
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(7.2)
+    doc.setFontSize(5.6)
     doc.setTextColor(71, 85, 105)
-    doc.text('LEYENDA', margin + 3, cajetinY + 4.5)
+    doc.text('LEYENDA DE FLUJOS Y SÍMBOLOS', margin + 2.5, cajetinY + 3.5)
+    doc.setFontSize(5.1)
+    doc.setTextColor(100, 116, 139)
+    doc.text('SIMBOLOGÍA', cajetinX - 2.5, cajetinY + 3.5, { align: 'right' })
 
     const isWater = props.activeModule === 'water'
     const ELEMENT_COLORS = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#64748b']
     const legendItems = isWater
       ? [
-          { color: '#8d6e63', label: 'Sólido Seco (t/h)' },
-          { color: '#7c3aed', label: '% Sólidos (%)' },
-          { color: '#06b6d4', label: 'Flujo Agua (t/h)' },
-          { color: '#ea580c', label: 'Flujo Pulpa (t/h)' },
-          { color: '#0284c7', label: 'Caudal Pulpa (m³/h)' },
-          { color: '#16a34a', label: 'Valor Fijo (Verde)' }
+          { color: '#8d6e63', label: 'Sólido Seco', unit: 't/h' },
+          { color: '#7c3aed', label: '% Sólidos', unit: '%' },
+          { color: '#06b6d4', label: 'Flujo de Agua', unit: 't/h' },
+          { color: '#ea580c', label: 'Flujo de Pulpa', unit: 't/h' },
+          { color: '#0284c7', label: 'Caudal Pulpa', unit: 'm³/h' },
+          { color: '#16a34a', label: 'Valor Fijo', unit: 'Fijo' }
         ]
       : [
-          { color: '#4b5563', label: 'Tonelaje Seco (t/h)' },
+          { color: '#4b5563', label: 'Tonelaje Seco', unit: 't/h' },
           ...props.elementNames.map((el, idx) => ({
             color: ELEMENT_COLORS[idx % ELEMENT_COLORS.length],
-            label: `Ley ${el} (%)`
+            label: `Ley ${el}`,
+            unit: '%'
           })),
-          { color: '#16a34a', label: 'Valor Fijo (Verde)' }
+          { color: '#16a34a', label: 'Valor Fijo', unit: 'Fijo' }
         ]
 
-    const cols = legendItems.length > 4 ? 2 : 1
-    const colWidth = (leyendaW - 6) / cols
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(6.6)
+    const cols = legendItems.length <= 3 ? 1 : (legendItems.length <= 6 ? 2 : 3)
+    const maxItems = cols * 3
+    const visibleItems = legendItems.slice(0, maxItems)
+    const rows = Math.max(1, Math.ceil(visibleItems.length / cols))
+    const colWidth = leyendaW / cols
+    const rowHeight = legendBodyH / rows
 
-    legendItems.slice(0, 6).forEach((item, idx) => {
+    // Líneas de grilla internas sutiles
+    doc.setDrawColor(226, 232, 240)
+    doc.setLineWidth(0.18)
+    for (let c = 1; c < cols; c++) {
+      const lx = margin + c * colWidth
+      doc.line(lx, legendBodyY, lx, pageH - margin)
+    }
+    for (let r = 1; r < rows; r++) {
+      const ly = legendBodyY + r * rowHeight
+      doc.line(margin, ly, cajetinX, ly)
+    }
+
+    const labelFontSize = cols >= 3 ? 5.6 : (targetOrientation === 'landscape' ? 6.4 : 5.9)
+    const unitFontSize = cols >= 3 ? 5.1 : 5.6
+
+    visibleItems.forEach((item, idx) => {
       const col = idx % cols
       const row = Math.floor(idx / cols)
-      const ix = margin + 4 + col * colWidth
-      const iy = cajetinY + 9.5 + row * 5.6
+      const cellX = margin + col * colWidth
+      const cellY = legendBodyY + row * rowHeight
+      const centerY = cellY + rowHeight / 2
 
+      // Símbolo circular con borde sutil
       const hex = item.color.replace('#', '')
       const r = parseInt(hex.substring(0, 2), 16)
       const g = parseInt(hex.substring(2, 4), 16)
       const b = parseInt(hex.substring(4, 6), 16)
       doc.setFillColor(r, g, b)
-      doc.circle(ix, iy - 0.9, 1.05, 'F')
+      doc.setDrawColor(100, 116, 139)
+      doc.setLineWidth(0.12)
+      doc.circle(cellX + 3.2, centerY, 1.05, 'FD')
 
+      // Nombre de la variable
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(labelFontSize)
       doc.setTextColor(30, 41, 59)
-      doc.text(item.label, ix + 2.6, iy, { maxWidth: colWidth - 4 })
+      const unitReserve = item.unit ? 9.5 : 2
+      doc.text(item.label, cellX + 5.6, centerY + 0.75, { maxWidth: colWidth - 5.6 - unitReserve })
+
+      // Unidad alineada a la derecha de la celda
+      if (item.unit) {
+        doc.setFont('helvetica', 'normal')
+        doc.setFontSize(unitFontSize)
+        doc.setTextColor(100, 116, 139)
+        doc.text(item.unit, cellX + colWidth - 2.2, centerY + 0.75, { align: 'right' })
+      }
     })
 
     // 4. Bloque Derecho: CAJETÍN TÉCNICO (Logo + Editables + Fijos)
