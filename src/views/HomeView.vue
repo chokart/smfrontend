@@ -23,9 +23,7 @@
     <!-- HERRAMIENTAS DISPONIBLES -->
     <section id="tools-section" class="section">
       <div class="section-header">
-        <span class="section-tag">Módulos de Cálculo</span>
-        <h2>Herramientas Integradas</h2>
-        <p>Soluciones computacionales diseñadas para balancear, auditar y simular circuitos industriales.</p>
+        <h2>Herramientas</h2>
       </div>
 
       <div class="tools-grid">
