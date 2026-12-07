@@ -9,15 +9,6 @@
       <p class="hero-subtitle">
         Plataforma de Herramientas para optimizar el procesamiento de minerales.
       </p>
-      <div class="hero-actions">
-        <button class="btn-primary" @click="$emit('open-tool', 'metallurgical')">
-          Comenzar con Balance de Leyes
-          <span class="btn-arrow" aria-hidden="true">→</span>
-        </button>
-        <button class="btn-secondary" @click="scrollToTools">
-          Ver herramientas
-        </button>
-      </div>
     </section>
 
     <!-- HERRAMIENTAS DISPONIBLES -->
@@ -188,13 +179,6 @@ const whatsappNumber = '51961795940';
 function openWhatsApp(message) {
   const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
   window.open(url, '_blank', 'noopener,noreferrer');
-}
-
-function scrollToTools() {
-  const el = document.getElementById('tools-section');
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }
 
 function contactForProject() {
