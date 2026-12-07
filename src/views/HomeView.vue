@@ -106,8 +106,8 @@
     <section class="section interaction-section">
       <div class="interaction-card unified-card">
         <div class="unified-header">
-          <div class="card-icon">{{ currentOption.icon }}</div>
-          <div>
+          <div class="unified-icon-wrap" aria-hidden="true">{{ currentOption.icon }}</div>
+          <div class="unified-heading">
             <h3>¿Cómo te gustaría conectar con SuiteMinerals?</h3>
             <p class="unified-subtitle">{{ currentOption.description }}</p>
           </div>
@@ -128,18 +128,23 @@
           </button>
         </div>
 
-        <div class="form-group">
-          <textarea
-            v-model="contactMessage"
-            :placeholder="currentOption.placeholder"
-            rows="3"
-            :aria-label="currentOption.label"
-          ></textarea>
-        </div>
+        <div class="unified-form-row">
+          <div class="form-group">
+            <textarea
+              v-model="contactMessage"
+              :placeholder="currentOption.placeholder"
+              rows="3"
+              :aria-label="currentOption.label"
+            ></textarea>
+          </div>
 
-        <button class="btn-action" @click="sendUnifiedContact">
-          {{ currentOption.cta }} ↗
-        </button>
+          <div class="unified-actions">
+            <span class="whatsapp-hint">Respuesta directa vía WhatsApp</span>
+            <button class="btn-action" @click="sendUnifiedContact">
+              {{ currentOption.cta }} <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -230,9 +235,9 @@ function sendUnifiedContact() {
   --surface: #f8fafc;
 
   width: 100%;
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: clamp(20px, 4vw, 48px) clamp(16px, 3vw, 32px) clamp(36px, 5vw, 64px);
+  padding: clamp(18px, 3vw, 34px) clamp(16px, 3vw, 32px) clamp(32px, 5vw, 56px);
   box-sizing: border-box;
   color: #1e293b;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -242,170 +247,77 @@ function sendUnifiedContact() {
 .hero-section {
   position: relative;
   text-align: center;
-  padding: clamp(24px, 4vw, 48px) clamp(12px, 2vw, 24px) clamp(20px, 3vw, 36px);
-  max-width: 780px;
+  padding: clamp(16px, 3vw, 28px) clamp(12px, 2vw, 24px) clamp(16px, 2.5vw, 24px);
+  max-width: 720px;
   margin: 0 auto;
 }
 
 .hero-section::before {
   content: '';
   position: absolute;
-  top: 0;
+  top: -10px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(520px, 90%);
-  height: 220px;
-  background: radial-gradient(circle, rgba(180, 83, 9, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
+  width: min(460px, 90%);
+  height: 180px;
+  background: radial-gradient(circle, rgba(180, 83, 9, 0.07) 0%, rgba(255, 255, 255, 0) 72%);
   pointer-events: none;
   z-index: 0;
 }
 
 .hero-logo-box,
-.hero-badge,
-.hero-title,
-.hero-subtitle,
-.hero-actions {
+.hero-subtitle {
   position: relative;
   z-index: 1;
 }
 
 .hero-logo-box {
-  margin-bottom: clamp(16px, 2.5vw, 24px);
+  margin-bottom: clamp(12px, 2vw, 18px);
 }
 
 .hero-logo {
-  max-height: clamp(96px, 14vw, 148px);
+  max-height: clamp(84px, 12vw, 126px);
   width: auto;
   max-width: 100%;
-  border-radius: 14px;
+  border-radius: 16px;
   background-color: #ffffff;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border: 1px solid #f1f5f9;
-  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
-}
-
-.hero-badge {
-  display: inline-block;
-  padding: 6px 14px;
-  background-color: var(--copper-soft);
-  color: var(--copper);
-  border: 1px solid var(--copper-border);
-  border-radius: 999px;
-  font-size: clamp(0.7rem, 1.5vw, 0.78rem);
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  margin-bottom: 16px;
-}
-
-.hero-title {
-  font-size: clamp(1.9rem, 4.5vw, 2.85rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  margin: 0 0 14px 0;
-  line-height: 1.1;
+  box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08);
 }
 
 .hero-subtitle {
-  font-size: clamp(0.98rem, 1.8vw, 1.12rem);
-  line-height: 1.65;
-  color: var(--muted);
-  margin: 0 auto 28px auto;
-  max-width: 640px;
-}
-
-.hero-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  background: var(--ink);
-  color: #ffffff;
-  border: 1px solid var(--ink);
-  padding: 11px 22px;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-primary:hover {
-  background: #1e293b;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.2);
-}
-
-.btn-primary:hover .btn-arrow {
-  transform: translateX(3px);
-}
-
-.btn-arrow {
-  transition: transform 0.2s ease;
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  background: #ffffff;
+  font-size: clamp(1.06rem, 2vw, 1.28rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
   color: #334155;
-  border: 1px solid #cbd5e1;
-  padding: 11px 20px;
-  border-radius: 10px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-secondary:hover {
-  background: var(--surface);
-  border-color: #94a3b8;
-  color: var(--ink);
+  margin: 0 auto;
+  max-width: 560px;
 }
 
 /* SECTIONS */
 .section {
-  margin-top: clamp(40px, 6vw, 68px);
+  margin-top: clamp(24px, 3.8vw, 40px);
 }
 
 .section-header {
   text-align: center;
-  max-width: 600px;
-  margin: 0 auto clamp(24px, 4vw, 36px) auto;
-}
-
-.section-tag {
-  color: var(--copper);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.9px;
+  max-width: 620px;
+  margin: 0 auto clamp(20px, 3vw, 28px) auto;
 }
 
 .section-header h2 {
-  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  font-size: clamp(1.35rem, 2.6vw, 1.65rem);
   font-weight: 700;
   color: var(--ink);
-  margin: 8px 0 10px 0;
-  letter-spacing: -0.02em;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.025em;
 }
 
 .section-header p {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   line-height: 1.55;
   margin: 0;
 }
@@ -414,27 +326,28 @@ function sendUnifiedContact() {
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 20px);
+  gap: clamp(14px, 2vw, 18px);
 }
 
 .tool-card {
+  position: relative;
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: clamp(18px, 2.2vw, 24px);
+  border-radius: 16px;
+  padding: clamp(18px, 2.2vw, 22px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
   outline: none;
 }
 
 .tool-card:hover,
 .tool-card:focus-visible {
-  border-color: var(--copper);
-  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.1);
-  transform: translateY(-2px);
+  border-color: rgba(180, 83, 9, 0.55);
+  box-shadow: 0 16px 32px -14px rgba(15, 23, 42, 0.12);
+  transform: translateY(-3px);
 }
 
 .tool-header-row {
@@ -446,30 +359,32 @@ function sendUnifiedContact() {
 }
 
 .tool-icon-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
   background: var(--copper-soft);
   border: 1px solid var(--copper-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   flex-shrink: 0;
 }
 
 .tool-icon-copper {
   color: var(--copper);
-  font-size: 1.55rem;
+  font-size: 1.45rem;
 }
 
 .tool-pill {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: #475569;
-  background: #f1f5f9;
-  padding: 4px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 3px 9px;
   border-radius: 999px;
+  letter-spacing: 0.2px;
 }
 
 .tool-card-top h3 {
@@ -505,68 +420,114 @@ function sendUnifiedContact() {
 
 /* INTERACTION SECTION */
 .interaction-section {
-  margin-top: clamp(44px, 6vw, 72px);
+  margin-top: clamp(32px, 5vw, 52px);
 }
 
 .unified-card {
-  max-width: 820px;
+  max-width: 780px;
   margin: 0 auto;
+  background: #ffffff !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  padding: clamp(22px, 3.2vw, 30px) !important;
+  box-shadow: 0 12px 32px -16px rgba(15, 23, 42, 0.1);
 }
 
 .unified-header {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
-.unified-header .card-icon {
-  margin-bottom: 0;
-  line-height: 1.1;
+.unified-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--copper-soft);
+  border: 1px solid var(--copper-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.unified-heading h3 {
+  font-size: clamp(1.06rem, 2vw, 1.2rem);
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4px 0;
+  letter-spacing: -0.015em;
 }
 
 .unified-subtitle {
   margin: 0 !important;
   flex-grow: 0 !important;
+  font-size: 0.89rem;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .option-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  padding: 5px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   margin-bottom: 16px;
 }
 
 .option-pill {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   padding: 9px 14px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #334155;
-  font-size: 0.88rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .option-pill:hover {
-  border-color: var(--copper);
   color: var(--ink);
-  background: #fffaf5;
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .option-pill.active {
-  background: var(--copper-soft);
-  border-color: var(--copper);
+  background: #ffffff;
+  border-color: var(--copper-border);
   color: var(--copper);
-  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.12);
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08);
 }
 
 .pill-icon {
-  font-size: 1rem;
+  font-size: 0.98rem;
+}
+
+.unified-form-row .form-group {
+  margin-bottom: 14px;
+}
+
+.unified-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.whatsapp-hint {
+  font-size: 0.8rem;
+  color: #64748b;
 }
 
 .interaction-card {
@@ -701,8 +662,13 @@ function sendUnifiedContact() {
 }
 
 @media (max-width: 768px) {
-  .interaction-grid {
-    grid-template-columns: 1fr;
+  .unified-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .unified-actions .btn-action {
+    width: 100%;
+    text-align: center;
   }
 }
 
@@ -710,12 +676,7 @@ function sendUnifiedContact() {
   .tools-grid {
     grid-template-columns: 1fr;
   }
-  .hero-actions {
-    flex-direction: column;
-    width: 100%;
-  }
-  .btn-primary,
-  .btn-secondary,
+  .option-pill,
   .btn-action {
     width: 100%;
   }
