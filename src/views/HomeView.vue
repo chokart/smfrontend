@@ -7,7 +7,7 @@
       </div>
       <h1 class="hero-title">SUITE MINERALS</h1>
       <p class="hero-subtitle">
-        Herramientas digitales y soluciones tecnológicas diseñadas para la optimización del procesamiento de minerales y la industria metalúrgica.
+        Plataforma de Herramientas para optimizar el procesamiento de minerales.
       </p>
       <div class="hero-actions">
         <button class="btn-primary" @click="$emit('open-tool', 'metallurgical')">
