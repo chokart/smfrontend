@@ -102,48 +102,44 @@
       </div>
     </section>
 
-    <!-- SECCIÓN INTERACTIVA: DESARROLLO DE HERRAMIENTAS Y CAPACITACIÓN -->
+    <!-- SECCIÓN INTERACTIVA UNIFICADA -->
     <section class="section interaction-section">
-      <div class="interaction-grid">
-        <!-- Tarjeta 1: Proyecto / Herramienta a medida -->
-        <div class="interaction-card">
-          <div class="card-icon">💡</div>
-          <h3>¿Deseas desarrollar una herramienta o proyecto?</h3>
-          <p>
-            Si tienes una necesidad operativa específica, algoritmo de proceso o quieres digitalizar una metodología de tu planta, podemos desarrollarla a medida.
-          </p>
-          <div class="form-group">
-            <textarea 
-              v-model="projectIdea" 
-              placeholder="Cuéntanos brevemente qué herramienta, modelo o cálculo te gustaría implementar..."
-              rows="3"
-              aria-label="Describe la herramienta o proyecto que necesitas"
-            ></textarea>
+      <div class="interaction-card unified-card">
+        <div class="unified-header">
+          <div class="card-icon">{{ currentOption.icon }}</div>
+          <div>
+            <h3>¿Cómo te gustaría conectar con SuiteMinerals?</h3>
+            <p class="unified-subtitle">{{ currentOption.description }}</p>
           </div>
-          <button class="btn-action" @click="contactForProject">
-            Consultar sobre este proyecto ↗
+        </div>
+
+        <div class="option-pills" role="tablist" aria-label="Opciones de contacto">
+          <button
+            v-for="opt in contactOptions"
+            :key="opt.id"
+            type="button"
+            role="tab"
+            :aria-selected="selectedOption === opt.id"
+            :class="['option-pill', { active: selectedOption === opt.id }]"
+            @click="selectedOption = opt.id"
+          >
+            <span class="pill-icon">{{ opt.icon }}</span>
+            <span>{{ opt.label }}</span>
           </button>
         </div>
 
-        <!-- Tarjeta 2: Capacitación de un tema específico -->
-        <div class="interaction-card">
-          <div class="card-icon">🎓</div>
-          <h3>¿Necesitas un curso sobre algún tema particular?</h3>
-          <p>
-            Capacitaciones personalizadas para equipos de metalurgia de procesos, operaciones y control de calidad en plantas mineras.
-          </p>
-          <div class="form-group">
-            <input 
-              type="text" 
-              v-model="courseTopic" 
-              placeholder="Escribe el tema que te interesa (ej. Flotación, Molienda...)"
-              aria-label="Tema de capacitación o curso de interés"
-            />
-          </div>
-          <button class="btn-action" @click="contactForCourse">
-            Solicitar información de curso ↗
-          </button>
+        <div class="form-group">
+          <textarea
+            v-model="contactMessage"
+            :placeholder="currentOption.placeholder"
+            rows="3"
+            :aria-label="currentOption.label"
+          ></textarea>
         </div>
+
+        <button class="btn-action" @click="sendUnifiedContact">
+          {{ currentOption.cta }} ↗
+        </button>
       </div>
     </section>
 
@@ -166,13 +162,47 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import FlotationCellIcon from '../components/FlotationCellIcon.vue';
 
 defineEmits(['open-tool']);
 
-const projectIdea = ref('');
-const courseTopic = ref('');
+const contactOptions = [
+  {
+    id: 'collaborate',
+    icon: '🤝',
+    label: 'Colaborar con SuiteMinerals',
+    description: '¿Tienes ideas, metodologías, mejoras o quieres sumarte como colaborador en SuiteMinerals?',
+    placeholder: 'Cuéntanos cómo te gustaría colaborar o qué te gustaría aportar...',
+    cta: 'Enviar propuesta de colaboración',
+    defaultMsg: 'Hola, me gustaría colaborar con SuiteMinerals.',
+    prefixMsg: 'Hola, me gustaría colaborar con SuiteMinerals:'
+  },
+  {
+    id: 'training',
+    icon: '🎓',
+    label: 'Capacitarme en SuiteMinerals',
+    description: 'Capacitaciones personalizadas en uso de la plataforma, balances metalúrgicos, agua y procesos de planta.',
+    placeholder: 'Escribe el tema que te interesa (ej. Balances, Flotación, Molienda, Hidrociclones...)',
+    cta: 'Solicitar capacitación',
+    defaultMsg: 'Hola, me gustaría solicitar información sobre capacitaciones en SuiteMinerals.',
+    prefixMsg: 'Hola, me gustaría capacitarme en SuiteMinerals sobre el siguiente tema:'
+  },
+  {
+    id: 'project',
+    icon: '💡',
+    label: 'Desarrollar algún proyecto',
+    description: 'Si tienes una necesidad operativa específica, algoritmo o quieres digitalizar una metodología de tu planta, podemos desarrollarla a medida.',
+    placeholder: 'Cuéntanos brevemente qué herramienta, modelo o proyecto te gustaría implementar...',
+    cta: 'Consultar sobre este proyecto',
+    defaultMsg: 'Hola, me gustaría consultar sobre el desarrollo de un proyecto o herramienta a medida en SuiteMinerals.',
+    prefixMsg: 'Hola, me gustaría consultar sobre el desarrollo de este proyecto en SuiteMinerals:'
+  }
+];
+
+const selectedOption = ref('collaborate');
+const contactMessage = ref('');
+const currentOption = computed(() => contactOptions.find(o => o.id === selectedOption.value) || contactOptions[0]);
 
 const whatsappNumber = '51961795940';
 
@@ -181,19 +211,10 @@ function openWhatsApp(message) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-function contactForProject() {
-  const idea = projectIdea.value.trim();
-  const message = idea
-    ? `Hola, me gustaría consultar sobre el desarrollo de este proyecto/herramienta en SuiteMinerals:\n\n${idea}`
-    : 'Hola, me gustaría consultar sobre el desarrollo de una herramienta o proyecto a medida en SuiteMinerals.';
-  openWhatsApp(message);
-}
-
-function contactForCourse() {
-  const topic = courseTopic.value.trim();
-  const message = topic
-    ? `Hola, me gustaría solicitar información sobre un curso en el siguiente tema:\n\n${topic}`
-    : 'Hola, me gustaría solicitar información sobre cursos o capacitaciones personalizadas en SuiteMinerals.';
+function sendUnifiedContact() {
+  const opt = currentOption.value;
+  const text = contactMessage.value.trim();
+  const message = text ? `${opt.prefixMsg}\n\n${text}` : opt.defaultMsg;
   openWhatsApp(message);
 }
 </script>
@@ -487,10 +508,65 @@ function contactForCourse() {
   margin-top: clamp(44px, 6vw, 72px);
 }
 
-.interaction-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 2.5vw, 24px);
+.unified-card {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.unified-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.unified-header .card-icon {
+  margin-bottom: 0;
+  line-height: 1.1;
+}
+
+.unified-subtitle {
+  margin: 0 !important;
+  flex-grow: 0 !important;
+}
+
+.option-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.option-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.option-pill:hover {
+  border-color: var(--copper);
+  color: var(--ink);
+  background: #fffaf5;
+}
+
+.option-pill.active {
+  background: var(--copper-soft);
+  border-color: var(--copper);
+  color: var(--copper);
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.12);
+}
+
+.pill-icon {
+  font-size: 1rem;
 }
 
 .interaction-card {
