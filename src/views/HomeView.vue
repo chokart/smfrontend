@@ -5,7 +5,6 @@
       <div class="hero-logo-box">
         <img src="@/assets/logo.png" alt="SuiteMinerals Logo" class="hero-logo" />
       </div>
-      <h1 class="hero-title">SUITE MINERALS</h1>
       <p class="hero-subtitle">
         Plataforma de Herramientas para optimizar el procesamiento de minerales.
       </p>
