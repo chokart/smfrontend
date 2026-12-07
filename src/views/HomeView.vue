@@ -5,13 +5,13 @@
       <div class="hero-logo-box">
         <img src="@/assets/logo.png" alt="SuiteMinerals Logo" class="hero-logo" />
       </div>
-      <p class="hero-subtitle">
+      <h1 class="hero-subtitle">
         Plataforma de Herramientas para optimizar el procesamiento de minerales.
-      </p>
+      </h1>
     </section>
 
     <!-- HERRAMIENTAS DISPONIBLES -->
-    <section id="tools-section" class="section">
+    <section id="tools-section" class="section" aria-label="Herramientas para procesamiento de minerales">
       <div class="section-header">
         <h2>Herramientas</h2>
         <p>Estas son las herramientas disponibles actualmente; seguimos trabajando en el desarrollo de nuevas herramientas.</p>

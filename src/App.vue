@@ -234,11 +234,56 @@ const STORAGE_KEY_ACTIVE_MODULE = 'suiteminerals_active_module';
 const STORAGE_KEY_METALLURGICAL = 'suiteminerals_state_metallurgical';
 const STORAGE_KEY_WATER = 'suiteminerals_state_water';
 
-// Recuperar módulo activo previo si existe
+// Recuperar módulo desde URL (?tool=...) o desde localStorage
+const VALID_MODULES = ['home', 'metallurgical', 'water', 'pulp', 'cyclone'];
+const urlParams = new URLSearchParams(window.location.search);
+const urlTool = urlParams.get('tool');
 const savedActiveModule = localStorage.getItem(STORAGE_KEY_ACTIVE_MODULE);
-const initialActiveModule = (savedActiveModule && ['home', 'metallurgical', 'water', 'pulp', 'cyclone'].includes(savedActiveModule))
-  ? savedActiveModule
-  : 'home';
+const initialActiveModule = (urlTool && VALID_MODULES.includes(urlTool))
+  ? urlTool
+  : (savedActiveModule && VALID_MODULES.includes(savedActiveModule) ? savedActiveModule : 'home');
+
+const MODULE_SEO = {
+  home: {
+    title: 'SuiteMinerals | Plataforma de Balance Metalúrgico, Agua, Pulpa e Hidrociclones',
+    description: 'Plataforma de herramientas para optimizar el procesamiento de minerales: balance metalúrgico de leyes, balance de agua, cálculo de pulpa y simulación de hidrociclones.',
+    path: '/'
+  },
+  metallurgical: {
+    title: 'Balance Metalúrgico de Leyes | SuiteMinerals',
+    description: 'Reconciliación de balances metalúrgicos mediante mínimos cuadrados ponderados en diagramas de flujo interactivos con exportación a PDF.',
+    path: '/?tool=metallurgical'
+  },
+  water: {
+    title: 'Balance de Agua en Circuitos | SuiteMinerals',
+    description: 'Balance hídrico global y por nodos en circuitos cerrados con cálculo de flujo de pulpa, porcentaje de sólidos, caudal y dilución.',
+    path: '/?tool=water'
+  },
+  pulp: {
+    title: 'Calculadora de Pulpa Mineral | SuiteMinerals',
+    description: 'Calculadora instantánea de densidad de pulpa, porcentaje de sólidos en peso y volumen, flujos másicos y volumétricos.',
+    path: '/?tool=pulp'
+  },
+  cyclone: {
+    title: 'Hidrociclones — Reconciliación y Simulación | SuiteMinerals',
+    description: 'Reconciliación de surveys granulométricos y calibración/simulación de baterías de hidrociclones con el modelo de Nageswararao.',
+    path: '/?tool=cyclone'
+  }
+};
+
+function updatePageSeo(module, updateUrl = false) {
+  const seo = MODULE_SEO[module] || MODULE_SEO.home;
+  document.title = seo.title;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) metaDesc.setAttribute('content', seo.description);
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.setAttribute('href', `https://suiteminerals.com${seo.path}`);
+  if (updateUrl && window.history?.replaceState) {
+    window.history.replaceState(null, '', seo.path);
+  }
+}
+
+updatePageSeo(initialActiveModule, false);
 
 // --- ESTADO REACTIVO PRINCIPAL ---
 const activeModule = ref(initialActiveModule) // 'home' | 'metallurgical' | 'water' | 'pulp' | 'cyclone'
@@ -546,6 +591,7 @@ function switchModule(module) {
   diagramRef.value = null; // Limpiar referencia para evitar lecturas obsoletas
   activeModule.value = module;
   localStorage.setItem(STORAGE_KEY_ACTIVE_MODULE, module);
+  updatePageSeo(module, true);
 
   selectedElement.value = null;
   reconciliationReport.value = null;
