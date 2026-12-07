@@ -5,7 +5,6 @@
       <div class="hero-logo-box">
         <img src="@/assets/logo.png" alt="SuiteMinerals Logo" class="hero-logo" />
       </div>
-      <div class="hero-badge">Tecnología para la Industria Metalúrgica</div>
       <h1 class="hero-title">SUITE MINERALS</h1>
       <p class="hero-subtitle">
         Herramientas digitales y soluciones tecnológicas diseñadas para la optimización del procesamiento de minerales y la industria metalúrgica.
