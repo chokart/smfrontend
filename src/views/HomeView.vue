@@ -15,6 +15,7 @@
     <section id="tools-section" class="section">
       <div class="section-header">
         <h2>Herramientas</h2>
+        <p>Estas son las herramientas disponibles actualmente; seguimos trabajando en el desarrollo de nuevas herramientas.</p>
       </div>
 
       <div class="tools-grid">
