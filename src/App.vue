@@ -37,6 +37,12 @@
         >
           <span class="icon">🌪️</span> Hidrociclones
         </button>
+        <button 
+          :class="{ active: activeModule === 'ball_mill' }" 
+          @click="switchModule('ball_mill')"
+        >
+          <span class="icon">⚙️</span> Molino de Bolas
+        </button>
       </nav>
       <div class="sidebar-footer">
         <p>Desarrollado por:</p>
@@ -104,6 +110,7 @@
 
         <PulpCalculator v-if="activeModule === 'pulp'" />
         <HydrocycloneModule v-else-if="activeModule === 'cyclone'" />
+        <BallMillModule v-else-if="activeModule === 'ball_mill'" />
         <div v-show="activeModule === 'metallurgical' || activeModule === 'water'" style="width: 100%; height: 100%;">
           <MetallurgicalDiagram 
             ref="diagramRef"
@@ -215,6 +222,7 @@ import HomeView from './views/HomeView.vue'
 import FlotationCellIcon from './components/FlotationCellIcon.vue'
 import PulpCalculator from './components/PulpCalculator.vue'
 import HydrocycloneModule from './components/HydrocycloneModule.vue'
+import BallMillModule from './components/BallMillModule.vue'
 import MetallurgicalDiagram from './components/MetallurgicalDiagram.vue'
 import Toolbar from './components/Toolbar.vue'
 import PropertiesPanel from './components/PropertiesPanel.vue'
@@ -235,7 +243,7 @@ const STORAGE_KEY_METALLURGICAL = 'suiteminerals_state_metallurgical';
 const STORAGE_KEY_WATER = 'suiteminerals_state_water';
 
 // Recuperar módulo desde URL (?tool=...) o desde localStorage
-const VALID_MODULES = ['home', 'metallurgical', 'water', 'pulp', 'cyclone'];
+const VALID_MODULES = ['home', 'metallurgical', 'water', 'pulp', 'cyclone', 'ball_mill'];
 const urlParams = new URLSearchParams(window.location.search);
 const urlTool = urlParams.get('tool');
 const savedActiveModule = localStorage.getItem(STORAGE_KEY_ACTIVE_MODULE);
@@ -268,6 +276,11 @@ const MODULE_SEO = {
     title: 'Hidrociclones — Reconciliación y Simulación | SuiteMinerals',
     description: 'Reconciliación de surveys granulométricos y calibración/simulación de baterías de hidrociclones con el modelo de Nageswararao.',
     path: '/?tool=cyclone'
+  },
+  ball_mill: {
+    title: 'Molino de Bolas (Austin & JKSimMet) | SuiteMinerals',
+    description: 'Simulación de molino de bolas con función de selección y fractura de Austin, mezcla perfecta continua, potencia Bond y escalamiento JKSimMet.',
+    path: '/?tool=ball_mill'
   }
 };
 

@@ -99,6 +99,26 @@
           </div>
           <span class="tool-action">Abrir herramienta <span class="action-arrow" aria-hidden="true">↗</span></span>
         </article>
+
+        <!-- 5. Molino de Bolas -->
+        <article
+          class="tool-card"
+          role="button"
+          tabindex="0"
+          @click="$emit('open-tool', 'ball_mill')"
+          @keydown.enter.prevent="$emit('open-tool', 'ball_mill')"
+          @keydown.space.prevent="$emit('open-tool', 'ball_mill')"
+        >
+          <div class="tool-card-top">
+            <div class="tool-header-row">
+              <div class="tool-icon-badge">⚙️</div>
+              <span class="tool-pill">Molienda</span>
+            </div>
+            <h3>Molino de Bolas</h3>
+            <p>Simulación continua (Austin, Klimpel &amp; Luckie), mezcla perfecta, potencia Bond, escalamiento JKSimMet y calibración a P80.</p>
+          </div>
+          <span class="tool-action">Abrir herramienta <span class="action-arrow" aria-hidden="true">↗</span></span>
+        </article>
       </div>
     </section>
 
@@ -325,7 +345,7 @@ function sendUnifiedContact() {
 /* TOOLS GRID - RESPONSIVO SIN TARJETAS HUÉRFANAS */
 .tools-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: clamp(14px, 2vw, 18px);
 }
 
