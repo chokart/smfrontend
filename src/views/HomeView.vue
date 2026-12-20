@@ -115,7 +115,7 @@
               <span class="tool-pill">Molienda</span>
             </div>
             <h3>Molino de Bolas</h3>
-            <p>Simulación continua (Austin, Klimpel &amp; Luckie), mezcla perfecta, potencia Bond, escalamiento JKSimMet y calibración a P80.</p>
+            <p>Simulación continua (Austin, Klimpel &amp; Luckie), mezcla perfecta, potencia Bond, escalamiento dimensional y calibración a P80.</p>
           </div>
           <span class="tool-action">Abrir herramienta <span class="action-arrow" aria-hidden="true">↗</span></span>
         </article>

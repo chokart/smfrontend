@@ -278,8 +278,8 @@ const MODULE_SEO = {
     path: '/?tool=cyclone'
   },
   ball_mill: {
-    title: 'Molino de Bolas (Austin & JKSimMet) | SuiteMinerals',
-    description: 'Simulación de molino de bolas con función de selección y fractura de Austin, mezcla perfecta continua, potencia Bond y escalamiento JKSimMet.',
+    title: 'Molino de Bolas (Modelo Austin) | SuiteMinerals',
+    description: 'Simulación de molino de bolas con función de selección y fractura de Austin, mezcla perfecta continua, potencia Bond y escalamiento dimensional.',
     path: '/?tool=ball_mill'
   }
 };

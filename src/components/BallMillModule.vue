@@ -5,9 +5,9 @@
       <div class="header-info">
         <span class="module-icon">⚙️</span>
         <div>
-          <h2>Módulo de Molino de Bolas (Austin &amp; JKSimMet)</h2>
+          <h2>Módulo de Molino de Bolas (Modelo Austin)</h2>
           <p class="subtitle">
-            Modelo de mezcla perfecta continua, función de selección y fractura (Austin, Klimpel &amp; Luckie), potencia Bond y escalamiento JKSimMet
+            Modelo de mezcla perfecta continua, función de selección y fractura (Austin, Klimpel &amp; Luckie), potencia Bond y escalamiento dimensional
           </p>
         </div>
       </div>
@@ -34,7 +34,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: SIMULACIÓN Y ESCALAMIENTO JKSIMMET                           -->
+    <!-- TAB 1: SIMULACIÓN Y ESCALAMIENTO                                    -->
     <!-- =================================================================== -->
     <div v-show="activeTab === 'simulate'" class="pane-grid">
       <!-- PANEL IZQUIERDO: PARÁMETROS -->
@@ -95,10 +95,10 @@
           </div>
         </div>
 
-        <!-- ESCALAMIENTO JKSIMMET -->
+        <!-- ESCALAMIENTO DE MOLINO -->
         <div class="scaling-box">
           <div class="scaling-header" @click="showScaling = !showScaling">
-            <span>📐 Escalamiento JKSimMet (Molino de Referencia)</span>
+            <span>📐 Escalamiento Dimensional (Molino de Referencia)</span>
             <div class="scaling-badges">
               <span class="badge-factor">Factor: {{ simResult.scaling.totalScaleFactor }}×</span>
               <span class="badge-a0">a₀ = {{ simResult.scaling.a0 }} min⁻¹</span>

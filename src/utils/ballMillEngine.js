@@ -4,7 +4,7 @@
  * - Función de Selección y Fractura (Austin, Klimpel & Luckie)
  * - Modelo de Mezcla Perfecta Continua (Perfect Mixing)
  * - Potencia y Energía Específica de Bond / Hogg & Fuerstenau
- * - Escalamiento JKSimMet / JKMRC
+ * - Escalamiento dimensional de molino de referencia
  */
 
 export const GRINDING_SIEVES_MICRONS = [
@@ -114,7 +114,7 @@ export class BallMillModel {
     this.Wi = Math.max(1.0, Number(params.workIndex) || 12.0);
     this.sg = Math.max(1.2, Number(params.oreSpecificGravity) || 2.8);
 
-    // Molino de referencia para escalamiento JKSimMet
+    // Molino de referencia para escalamiento dimensional
     this.origD = Math.max(0.3, Number(params.origDiameter_m) || this.D);
     const rawOrigNc = Number(params.origCriticalSpeedPercent) || this.Nc;
     this.origNc = rawOrigNc <= 1.0 ? rawOrigNc * 100 : rawOrigNc;
@@ -125,7 +125,7 @@ export class BallMillModel {
     this.ballTopSizeMm = Math.max(10.0, Number(params.ballTopSizeMm) || 50.0);
     this.origBallTopSizeMm = Math.max(10.0, Number(params.origBallTopSizeMm) || this.ballTopSizeMm);
 
-    // Factores de escalamiento JKMRC / JKSimMet
+    // Factores de escalamiento dimensional
     this.diamScale = Math.pow(this.D / Math.max(0.5, this.origD), 0.3);
     this.speedScale = (this.Nc / 100) / Math.max(0.1, this.origNc / 100);
     this.loadScale = (this.J / 100) / Math.max(0.1, this.origJ / 100);
