@@ -190,45 +190,84 @@
               </div>
             </div>
 
-            <div v-else class="manual-sieves-wrap">
-              <table class="mini-table">
-                <thead>
-                  <tr>
-                    <th>Malla</th>
-                    <th>Abertura (µm)</th>
-                    <th>Alim. % Pas.</th>
-                    <th>Desc. Exp % Pas.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(row, idx) in manualRows" :key="row.size">
-                    <td><strong>{{ row.mesh }}</strong></td>
-                    <td>{{ row.size }}</td>
-                    <td>
-                      <input
-                        type="number"
-                        v-model.number="manualRows[idx].feedPassing"
-                        min="0"
-                        max="100"
-                        step="0.1"
-                        class="cell-input"
-                        @input="invalidateCalibration"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        v-model.number="manualRows[idx].prodPassing"
-                        min="0"
-                        max="100"
-                        step="0.1"
-                        class="cell-input"
-                        @input="invalidateCalibration"
-                      />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div v-else>
+              <div class="manual-sieves-wrap">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Malla</th>
+                      <th>Abertura (µm)</th>
+                      <th>Alim. % Pas.</th>
+                      <th>Desc. Exp % Pas.</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(row, idx) in manualRows" :key="idx">
+                      <td>
+                        <input
+                          type="text"
+                          v-model="manualRows[idx].mesh"
+                          class="cell-input cell-mesh"
+                          placeholder="Malla"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          v-model.number="manualRows[idx].size"
+                          min="1"
+                          step="any"
+                          class="cell-input"
+                          @input="invalidateCalibration"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          v-model.number="manualRows[idx].feedPassing"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          class="cell-input"
+                          @input="invalidateCalibration"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          v-model.number="manualRows[idx].prodPassing"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          class="cell-input"
+                          @input="invalidateCalibration"
+                        />
+                      </td>
+                      <td class="action-cell">
+                        <button
+                          type="button"
+                          class="btn-icon-del"
+                          title="Eliminar malla"
+                          :disabled="manualRows.length <= 3"
+                          @click="removeSieveRow(idx)"
+                        >
+                          🗑️
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="sieve-table-actions">
+                <button type="button" class="btn-add-sieve" @click="addSieveRow">
+                  ➕ Añadir Malla
+                </button>
+                <button type="button" class="btn-sort-sieves" @click="sortSieveRows" title="Ordenar de mayor a menor abertura">
+                  ⇅ Ordenar (µm)
+                </button>
+                <span class="sieve-count-badge">{{ manualRows.length }} mallas</span>
+              </div>
             </div>
 
             <div class="summary-strip">
@@ -432,8 +471,8 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(size, idx) in calibratedBaseResult.feedPsd.sizes" :key="size">
-                <td class="num-bold">{{ TYLER_20_MESHES[idx]?.mesh }}</td>
+              <tr v-for="(size, idx) in calibratedBaseResult.feedPsd.sizes" :key="size + '-' + idx">
+                <td class="num-bold">{{ getMeshLabel(idx) }}</td>
                 <td>{{ size }}</td>
                 <td>{{ calibratedBaseResult.feedPsd.cumulativePassing[idx].toFixed(2) }}%</td>
                 <td class="meas-cell">{{ measuredProdPsd.cumulativePassing[idx].toFixed(2) }}%</td>
@@ -610,8 +649,8 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(size, idx) in scenarioResult.feedPsd.sizes" :key="size">
-                <td class="num-bold">{{ TYLER_20_MESHES[idx]?.mesh }}</td>
+              <tr v-for="(size, idx) in scenarioResult.feedPsd.sizes" :key="size + '-' + idx">
+                <td class="num-bold">{{ getMeshLabel(idx) }}</td>
                 <td>{{ size }}</td>
                 <td class="meas-cell">{{ calibratedBaseResult.productPsd.cumulativePassing[idx].toFixed(2) }}%</td>
                 <td class="prod-cell">{{ scenarioResult.productPsd.cumulativePassing[idx].toFixed(2) }}%</td>
@@ -718,8 +757,9 @@ const basePowerPreview = computed(() => {
 
 const baseFeedPsd = computed(() => {
   if (feedMode.value === 'manual') {
-    const sizes = manualRows.value.map(r => r.size)
-    const passing = manualRows.value.map(r => Math.max(0, Math.min(100, Number(r.feedPassing) || 0)))
+    const sorted = [...manualRows.value].sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0))
+    const sizes = sorted.map(r => Math.max(1, Number(r.size) || 38))
+    const passing = sorted.map(r => Math.max(0, Math.min(100, Number(r.feedPassing) || 0)))
     return new ParticleDistribution(sizes, passing)
   }
   return ParticleDistribution.fromP80(
@@ -731,8 +771,9 @@ const baseFeedPsd = computed(() => {
 
 const measuredProdPsd = computed(() => {
   if (feedMode.value === 'manual') {
-    const sizes = manualRows.value.map(r => r.size)
-    const passing = manualRows.value.map(r => Math.max(0, Math.min(100, Number(r.prodPassing) || 0)))
+    const sorted = [...manualRows.value].sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0))
+    const sizes = sorted.map(r => Math.max(1, Number(r.size) || 38))
+    const passing = sorted.map(r => Math.max(0, Math.min(100, Number(r.prodPassing) || 0)))
     return new ParticleDistribution(sizes, passing)
   }
   return ParticleDistribution.fromP80(
@@ -741,6 +782,37 @@ const measuredProdPsd = computed(() => {
     Math.max(0.25, Number(measuredProduct.slopeM) || 0.90)
   )
 })
+
+function addSieveRow() {
+  const last = manualRows.value[manualRows.value.length - 1]
+  const nextSize = last ? Math.max(5, Math.round((Number(last.size) || 38) / 1.414)) : 25
+  manualRows.value.push({
+    mesh: `${nextSize}µm`,
+    size: nextSize,
+    feedPassing: last ? Math.max(0, Number((last.feedPassing * 0.75).toFixed(1))) : 5,
+    prodPassing: last ? Math.max(0, Number((last.prodPassing * 0.75).toFixed(1))) : 10
+  })
+  invalidateCalibration()
+}
+
+function removeSieveRow(idx) {
+  if (manualRows.value.length <= 3) return
+  manualRows.value.splice(idx, 1)
+  invalidateCalibration()
+}
+
+function sortSieveRows() {
+  manualRows.value.sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0))
+  invalidateCalibration()
+}
+
+function getMeshLabel(idx) {
+  if (feedMode.value === 'manual') {
+    const sorted = [...manualRows.value].sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0))
+    return sorted[idx]?.mesh || `${sorted[idx]?.size || ''}µm`
+  }
+  return TYLER_20_MESHES[idx]?.mesh || '-'
+}
 
 function invalidateCalibration() {
   isCalibrated.value = false
@@ -895,17 +967,28 @@ function formatDelta(val, unit) {
   return `${sign}${val} ${unit}`
 }
 
-// Gráfico SVG Log-Lineal (38 µm a 25,400 µm)
+// Gráfico SVG Log-Lineal dinámico según rango de mallas
 const chartW = 640
 const chartH = 245
 const chartPad = { top: 14, right: 20, bottom: 34, left: 44 }
-const logTicks = [38, 75, 150, 300, 600, 1180, 2360, 4750, 9500, 25400]
-const minLog = Math.log10(38)
-const maxLog = Math.log10(25400)
+const minSizeChart = computed(() => {
+  const sizes = baseFeedPsd.value.sizes
+  return Math.max(1, Math.min(...sizes, 38))
+})
+const maxSizeChart = computed(() => {
+  const sizes = baseFeedPsd.value.sizes
+  return Math.max(...sizes, 25400)
+})
+const logTicks = computed(() => {
+  const standard = [10, 25, 38, 75, 150, 300, 600, 1180, 2360, 4750, 9500, 25400]
+  return standard.filter(t => t >= minSizeChart.value && t <= maxSizeChart.value)
+})
 
 function xForSize(size) {
+  const minLog = Math.log10(minSizeChart.value)
+  const maxLog = Math.log10(maxSizeChart.value)
   const usableW = chartW - chartPad.left - chartPad.right
-  const ratio = (Math.log10(Math.max(38, size)) - minLog) / (maxLog - minLog)
+  const ratio = (Math.log10(Math.max(minSizeChart.value, size)) - minLog) / Math.max(0.1, maxLog - minLog)
   return chartPad.left + ratio * usableW
 }
 
@@ -1240,11 +1323,72 @@ function toPolyline(sizes, passing) {
 }
 
 .cell-input {
-  width: 72px;
+  width: 68px;
   padding: 3px 6px;
   border: 1px solid #cbd5e1;
   border-radius: 5px;
   text-align: right;
+}
+
+.cell-input.cell-mesh {
+  width: 58px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.action-cell {
+  text-align: center;
+}
+
+.btn-icon-del {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.btn-icon-del:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.btn-icon-del:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sieve-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-add-sieve,
+.btn-sort-sieves {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.btn-add-sieve:hover,
+.btn-sort-sieves:hover {
+  border-color: #b45309;
+  color: #b45309;
+}
+
+.sieve-count-badge {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
 }
 
 .summary-strip {
